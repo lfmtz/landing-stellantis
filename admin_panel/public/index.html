@@ -52,10 +52,10 @@
       </div>
       <div class="actions" style="display: flex; gap: 10px;">
         <button id="openDownloadModalBtn" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-file-excel"></i> Descargar Precios (Excel)
+          <i class="fa-solid fa-file-excel"></i> Descargar Precios y Promos (Excel)
         </button>
-        <button id="openCsvBtn" class="btn btn-secondary">
-          <i class="fa-solid fa-file-csv"></i> Actualizar Precios (CSV)
+        <button id="openCsvBtn" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-file-arrow-up"></i> Subir Precios y Promos (Excel)
         </button>
         <button id="gitSyncBtn" class="btn btn-primary btn-glow">
           <i class="fa-solid fa-cloud-arrow-up"></i> Publicar Cambios (Git Sync)
@@ -1122,40 +1122,47 @@
 
   <!-- Download Prices Modal -->
   <div id="downloadModal" class="modal">
-    <div class="modal-content" style="max-width: 480px; background: #0f172a; color: #fff; border: 1px solid #1e293b; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
+    <div class="modal-content" style="max-width: 520px; background: #0f172a; color: #fff; border: 1px solid #1e293b; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
       <div class="modal-header" style="border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
-        <h3 style="margin: 0; color: #38bdf8; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-file-excel"></i> Descargar Precios (Excel)</h3>
+        <h3 style="margin: 0; color: #38bdf8; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-file-excel"></i> Descargar Precios y Promociones (Excel)</h3>
         <span class="close-btn" id="closeDownloadModalBtn" style="color: #94a3b8; font-size: 1.5rem; cursor: pointer;">&times;</span>
       </div>
       <div style="padding: 16px 0;">
-        <p style="font-size: 0.95rem; color: #cbd5e1; margin-bottom: 18px; line-height: 1.5;">
-          Selecciona los vehículos que deseas exportar a tu archivo de Excel:
+        <p style="font-size: 0.92rem; color: #cbd5e1; margin-bottom: 16px; line-height: 1.5;">
+          Descarga tu archivo nativo <strong>.xlsx</strong> con precios, precio de lista tachado, cartelón de promoción especial, auto destacado en portada, mensualidades (<code>[[$5,490]]</code>) y beneficios:
         </p>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <a href="/api/download-csv?filter=nuevos" download="precios_stellantis_nuevos.csv" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; transition: all 0.2s;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="/api/download-excel?filter=ambos" download="promociones_precios_stellantis_todos.xlsx" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #0284c7; color: #fff; border: 1px solid #0369a1; border-radius: 8px; transition: all 0.2s;">
+            <div>
+              <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">📋 Todos los Vehículos (1 Sola Subida)</div>
+              <small style="color: #e0f2fe;">Nuevos + Demos con cartelón, precios, mensualidades y beneficios</small>
+            </div>
+            <i class="fa-solid fa-file-excel" style="font-size: 1.35rem; color: #ffffff;"></i>
+          </a>
+          <a href="/api/download-excel?filter=destacados" download="promociones_destacadas_stellantis.xlsx" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: linear-gradient(135deg, rgba(204, 68, 0, 0.28) 0%, #1e293b 100%); color: #fff; border: 1px solid #ea580c; border-radius: 8px; transition: all 0.2s;">
+            <div>
+              <div style="font-weight: 700; font-size: 1rem; color: #fdba74;">🔥 Solo con Promoción Destacada / Cartelón</div>
+              <small style="color: #cbd5e1;">Autos con cartelón especial activo, precio tachado o portada</small>
+            </div>
+            <i class="fa-solid fa-fire" style="font-size: 1.35rem; color: #fb923c;"></i>
+          </a>
+          <a href="/api/download-excel?filter=nuevos" download="promociones_precios_stellantis_nuevos.xlsx" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; transition: all 0.2s;">
             <div>
               <div style="font-weight: 700; font-size: 1rem; color: #38bdf8;">🚗 Solo Autos Nuevos (0 KM)</div>
               <small style="color: #94a3b8;">RAM, Dodge, Jeep, Fiat, Peugeot, Leapmotor</small>
             </div>
             <i class="fa-solid fa-cloud-arrow-down" style="font-size: 1.3rem; color: #38bdf8;"></i>
           </a>
-          <a href="/api/download-csv?filter=demos" download="precios_stellantis_demos.csv" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; transition: all 0.2s;">
+          <a href="/api/download-excel?filter=demos" download="promociones_precios_stellantis_demos.xlsx" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; transition: all 0.2s;">
             <div>
-              <div style="font-weight: 700; font-size: 1rem; color: #00e5ff;">🏷️ Solo Autos Demo</div>
-              <small style="color: #94a3b8;">Unidades de liquidación y exhibición</small>
+              <div style="font-weight: 700; font-size: 1rem; color: #00e5ff;">🏷️ Solo Autos Demo (Tarjetas con Foto)</div>
+              <small style="color: #94a3b8;">Unidades demo destacadas con galería y cartelón</small>
             </div>
             <i class="fa-solid fa-cloud-arrow-down" style="font-size: 1.3rem; color: #00e5ff;"></i>
           </a>
-          <a href="/api/download-csv?filter=ambos" download="precios_stellantis_todos.csv" class="download-option-link" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #0284c7; color: #fff; border: 1px solid #0369a1; border-radius: 8px; transition: all 0.2s;">
-            <div>
-              <div style="font-weight: 700; font-size: 1rem; color: #ffffff;">📋 Ambos (Todos los Vehículos)</div>
-              <small style="color: #e0f2fe;">Incluye columna "Tipo" (NUEVO / DEMO) para filtrar</small>
-            </div>
-            <i class="fa-solid fa-file-csv" style="font-size: 1.3rem; color: #ffffff;"></i>
-          </a>
         </div>
-        <p style="font-size: 0.8rem; color: #64748b; margin-top: 15px; margin-bottom: 0;">
-          💡 <em>El archivo viene protegido con comillas estándar (RFC 4180) y delimitador automático para que las comas de los miles no se dividan en Excel.</em>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 14px; margin-bottom: 0; line-height: 1.4;">
+          💡 <em>El archivo <strong>.xlsx</strong> incluye una segunda pestaña <strong>Guia_Rapida</strong>. Puedes editar todo y guardar directamente con <strong>Ctrl + S</strong> en Excel sin preocuparte por comas, acentos ni emojis.</em>
         </p>
       </div>
       <div class="modal-footer" style="border-top: 1px solid #1e293b; padding-top: 12px; display: flex; justify-content: flex-end;">
@@ -1164,26 +1171,30 @@
     </div>
   </div>
 
-  <!-- CSV Upload Modal -->
+  <!-- Excel / CSV Upload Modal -->
   <div id="csvModal" class="modal">
-    <div class="modal-content" style="max-width: 450px;">
-      <div class="modal-header">
-        <h3>Actualización Masiva de Precios</h3>
-        <span class="close-btn" id="closeCsvModalBtn">&times;</span>
+    <div class="modal-content" style="max-width: 500px; background: #0f172a; color: #fff; border: 1px solid #1e293b; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);">
+      <div class="modal-header" style="border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
+        <h3 style="margin: 0; color: #00e5ff; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-file-arrow-up"></i> Subida Integral de Precios y Promos</h3>
+        <span class="close-btn" id="closeCsvModalBtn" style="color: #94a3b8; font-size: 1.5rem; cursor: pointer;">&times;</span>
       </div>
-      <form id="csvForm">
-        <p style="font-size: 0.9rem; color: #555; margin-bottom: 15px; line-height: 1.4;">
-          Sube un archivo <strong>CSV</strong> delimitado por comas o punto y coma con el formato: <br>
-          <code style="display: block; background: #eee; padding: 5px; margin-top: 5px; border-radius: 4px; font-family: monospace;">marca, modelo, nuevo_precio</code>
-          <small style="color: #888;">* Solo actualiza los carros publicados.</small>
+      <form id="csvForm" style="padding-top: 14px;">
+        <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 12px; line-height: 1.45;">
+          Sube el archivo <strong>Excel (.xlsx)</strong> (o <strong>.csv</strong>) descargado desde este panel para actualizar <strong>todo de una sola subida</strong>:
         </p>
+        <ul style="font-size: 0.83rem; color: #94a3b8; margin: 0 0 16px 18px; padding: 0; line-height: 1.55;">
+          <li><strong style="color: #e2e8f0;">Precios:</strong> <code>Precio_Lista</code> (tachado) y <code>Precio_Promocion</code>.</li>
+          <li><strong style="color: #e2e8f0;">Cartelón Especial:</strong> texto, etiqueta e ícono (1.º y 2.º cartelón).</li>
+          <li><strong style="color: #e2e8f0;">Portada:</strong> escribe <code>SI</code> en <code>Destacado_Portada</code> para la Oferta Estrella.</li>
+          <li><strong style="color: #e2e8f0;">Textos:</strong> <code>Descripcion</code> (usa <code>[[$5,490]]</code> para rojo) y <code>Beneficios</code>.</li>
+        </ul>
         <div class="form-group">
-          <label for="csvFileInput">Seleccionar Archivo CSV</label>
-          <input type="file" id="csvFileInput" accept=".csv" required style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+          <label for="csvFileInput" style="color: #e2e8f0; font-weight: 600; margin-bottom: 6px; display: block;">Seleccionar Archivo Excel (.xlsx) o CSV</label>
+          <input type="file" id="csvFileInput" accept=".xlsx,.xls,.csv" required style="width: 100%; padding: 10px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 6px;">
         </div>
-        <div class="modal-footer" style="margin-top: 20px;">
+        <div class="modal-footer" style="margin-top: 18px; border-top: 1px solid #1e293b; padding-top: 12px; display: flex; justify-content: flex-end; gap: 10px;">
           <button type="button" id="cancelCsvModalBtn" class="btn btn-secondary">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Subir y Actualizar</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-upload"></i> Subir y Actualizar Todo</button>
         </div>
       </form>
     </div>
@@ -3630,8 +3641,9 @@
       const formData = new FormData();
       formData.append('csvFile', csvFileInput.files[0]);
 
+      csvModal.classList.remove('active');
       csvModal.style.display = 'none';
-      showOverlay('Cargando CSV...', 'Procesando actualización masiva de precios...');
+      showOverlay('Procesando Excel...', 'Actualizando precios, cartelones especiales, portada y textos...');
 
       try {
         const response = await fetch('/api/upload-csv', {
@@ -3640,9 +3652,17 @@
         });
         const result = await response.json();
         if (result.success) {
-          showOverlay('¡Completado!', `Se actualizaron los precios de ${result.updatedCount} vehículos.`, true);
-          // Recargar las promociones visibles
-          loadPromos();
+          let extraMsg = '';
+          if (result.featuredUpdated === 'desactivado') {
+            extraMsg = ' (Auto destacado en portada desactivado).';
+          } else if (result.featuredUpdated) {
+            extraMsg = ` (Auto destacado en portada: ${result.featuredUpdated}).`;
+          }
+          showOverlay('¡Completado!', `Se actualizaron ${result.updatedCount} vehículos en una sola subida${extraMsg}`, true);
+          await loadPromos();
+          if (landingView && landingView.style.display === 'block') {
+            loadLandingConfigToForm();
+          }
         } else {
           showOverlay('Error', result.error || 'Ocurrió un error al procesar el archivo.', false);
         }

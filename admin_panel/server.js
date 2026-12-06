@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const { exec } = require('child_process');
+const XLSX = require('xlsx');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -478,133 +479,558 @@ app.post('/api/upload-ficha', fichaUpload.single('fichaFile'), (req, res) => {
   });
 });
 
-// CSV Mass Price Upload Endpoint (Excel generated CSV)
+const VALID_VEHICLE_BRANDS = ['ram', 'dodge', 'jeep', 'fiat', 'peugeot', 'leapmotor', 'demos'];
+
+const EXPORT_COLUMNS = [
+  'ID',
+  'Marca',
+  'Tipo',
+  'Auto',
+  'Destacado_Portada',
+  'Precio_Lista',
+  'Precio_Promocion',
+  'Cartelon_Promo',
+  'Etiqueta_Cartelon',
+  'Icono_Cartelon',
+  'Cartelon_Promo_2',
+  'Etiqueta_Cartelon_2',
+  'Icono_Cartelon_2',
+  'Descripcion',
+  'Beneficios'
+];
+
+// Convierte HTML de descripción (<span style="color: red; font-weight: bold;"><b>...</b></span>) a formato limpio [[...]] para Excel
+function htmlDescriptionToExcel(desc) {
+  if (!desc || typeof desc !== 'string') return '';
+  let out = desc.replace(/\r\n/g, '\n');
+  const spanRegex = /<span\s+style=["']\s*color:\s*([^;"']+)\s*;\s*font-weight:\s*bold\s*;?\s*["']\s*>((?:(?!<span\b)[\s\S])*?)<\/span>/gi;
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(spanRegex, (match, rawColor, inner) => {
+      const color = String(rawColor || 'red').trim();
+      const cleanInner = inner.replace(/<\/?b>/gi, '');
+      const leadMatch = cleanInner.match(/^\s+/);
+      const trailMatch = cleanInner.match(/\s+$/);
+      const lead = leadMatch ? leadMatch[0] : '';
+      const trail = (trailMatch && cleanInner.trim().length > 0) ? trailMatch[0] : '';
+      let core = cleanInner.trim();
+      if (!core) return lead + trail;
+      const nestedBracket = core.match(/^\[\[(?:(#[0-9a-fA-F]{3,8}|[a-zA-Z]+):)?([\s\S]+)\]\]$/);
+      if (nestedBracket) {
+        core = nestedBracket[2];
+      }
+      if (color.toLowerCase() === 'red') {
+        return `${lead}[[${core}]]${trail}`;
+      }
+      return `${lead}[[${color}:${core}]]${trail}`;
+    });
+  } while (out !== prev);
+
+  out = out.replace(/<b>([\s\S]*?)<\/b>/gi, '**$1**');
+  return out;
+}
+
+// Convierte formato amigable [[monto]] / [[#color:texto]] / **negritas** de Excel de vuelta al HTML de las tarjetas
+function excelDescriptionToHtml(text) {
+  if (text === undefined || text === null) return '';
+  let out = String(text).replace(/\r\n/g, '\n');
+  out = out.replace(/\[\[(#[0-9a-fA-F]{3,8}|[a-zA-Z]+):([\s\S]+?)\]\]/g, (m, col, inner) => {
+    return `<span style="color: ${col}; font-weight: bold;"><b>${inner}</b></span>`;
+  });
+  out = out.replace(/\[\[([\s\S]+?)\]\]/g, (m, inner) => {
+    return `<span style="color: red; font-weight: bold;"><b>${inner}</b></span>`;
+  });
+  out = out.replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>');
+  return out;
+}
+
+function benefitsToExcel(benefits) {
+  if (!Array.isArray(benefits)) return '';
+  return benefits
+    .map(b => (typeof b === 'string' ? b.trim() : ''))
+    .filter(b => b.length > 0)
+    .join('\n');
+}
+
+function excelToBenefits(text) {
+  if (text === undefined || text === null) return [];
+  const raw = String(text).trim();
+  if (!raw) return [];
+  const parts = raw.includes('\n') ? raw.split(/\r?\n/) : raw.split('|');
+  return parts
+    .map(line => line.replace(/^\s*(?:[•●▪▸►]\s*)?/, '').trim())
+    .filter(line => line.length > 0);
+}
+
+function buildExportRows(dbData, filter = 'ambos') {
+  const cleanFilter = String(filter || 'ambos').toLowerCase();
+  const featured = (dbData.landing && dbData.landing.featuredCar) || {};
+  const activeFeaturedKey = (featured.enabled && featured.vehicleKey) ? featured.vehicleKey : '';
+
+  let brandsToExport = VALID_VEHICLE_BRANDS;
+  if (cleanFilter === 'nuevos') {
+    brandsToExport = ['ram', 'dodge', 'jeep', 'fiat', 'peugeot', 'leapmotor'];
+  } else if (cleanFilter === 'demos') {
+    brandsToExport = ['demos'];
+  }
+
+  const rows = [];
+  brandsToExport.forEach(b => {
+    const vehicles = Array.isArray(dbData[b]) ? dbData[b] : [];
+    const tipo = b === 'demos' ? 'DEMO' : 'NUEVO';
+    const brandLabel = b === 'demos' ? 'DEMOS' : b.toUpperCase();
+
+    vehicles.forEach(v => {
+      const vKey = `${b}::${v.id}`;
+      const isFeatured = vKey === activeFeaturedKey;
+      const hasPromoBanner = Boolean((v.promoMes && v.promoMes.trim()) || (v.promoMes2 && v.promoMes2.trim()));
+      const hasListPrice = Boolean(v.listPrice && v.listPrice.trim());
+
+      if (cleanFilter === 'destacados' && !hasPromoBanner && !hasListPrice && !isFeatured) {
+        return;
+      }
+
+      rows.push({
+        ID: v.id || '',
+        Marca: brandLabel,
+        Tipo: tipo,
+        Auto: v.name || '',
+        Destacado_Portada: isFeatured ? 'SI' : '',
+        Precio_Lista: v.listPrice || '',
+        Precio_Promocion: v.price || '',
+        Cartelon_Promo: v.promoMes || '',
+        Etiqueta_Cartelon: v.promoMesTag || '',
+        Icono_Cartelon: (v.promoMes && v.promoMes.trim()) ? (v.promoMesIcon || '💳') : (v.promoMesIcon || ''),
+        Cartelon_Promo_2: v.promoMes2 || '',
+        Etiqueta_Cartelon_2: v.promoMes2Tag || '',
+        Icono_Cartelon_2: (v.promoMes2 && v.promoMes2.trim()) ? (v.promoMes2Icon || '🎄') : (v.promoMes2Icon || ''),
+        Descripcion: htmlDescriptionToExcel(v.description || ''),
+        Beneficios: benefitsToExcel(v.benefits || [])
+      });
+    });
+  });
+
+  return rows;
+}
+
+function generateExcelWorkbookBuffer(dbData, filter = 'ambos') {
+  const rows = buildExportRows(dbData, filter);
+  const wb = XLSX.utils.book_new();
+
+  const sheetData = [
+    EXPORT_COLUMNS,
+    ...rows.map(r => EXPORT_COLUMNS.map(col => r[col] !== undefined ? r[col] : ''))
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(sheetData);
+
+  ws['!cols'] = [
+    { wch: 22 }, // ID
+    { wch: 12 }, // Marca
+    { wch: 9 },  // Tipo
+    { wch: 28 }, // Auto
+    { wch: 18 }, // Destacado_Portada
+    { wch: 16 }, // Precio_Lista
+    { wch: 22 }, // Precio_Promocion
+    { wch: 36 }, // Cartelon_Promo
+    { wch: 24 }, // Etiqueta_Cartelon
+    { wch: 15 }, // Icono_Cartelon
+    { wch: 34 }, // Cartelon_Promo_2
+    { wch: 24 }, // Etiqueta_Cartelon_2
+    { wch: 16 }, // Icono_Cartelon_2
+    { wch: 65 }, // Descripcion
+    { wch: 50 }  // Beneficios
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Vehiculos');
+
+  const guideData = [
+    ['Columna', 'Cómo usarla en Excel (Guía Rápida)'],
+    ['ID', 'No lo modifiques: identifica de forma exacta cada tarjeta aunque existan dos versiones parecidas o le cambies el nombre.'],
+    ['Marca / Tipo', 'Informativos (RAM, DODGE, JEEP, FIAT, PEUGEOT, LEAPMOTOR o DEMOS).'],
+    ['Auto', 'Nombre visible en la tarjeta. Si lo corriges aquí, también se actualizará en la página.'],
+    ['Destacado_Portada', 'Escribe SI en un vehículo para ponerlo como "Auto Destacado en Portada (Oferta Estrella)" en la página principal. Déjalo vacío para no destacar.'],
+    ['Precio_Lista', 'Opcional. Precio anterior que se muestra tachado arriba del precio promoción (ej. $521,500). Vacíalo si no deseas precio tachado.'],
+    ['Precio_Promocion', 'Precio principal del vehículo (ej. Desde $415,000 o $439,000).'],
+    ['Cartelon_Promo', 'Texto grande del cartelón especial (ej. BONO ESPECIAL DE $106,500* o 30 MESES SIN INTERESES). Si lo dejas vacío, se quita el cartelón de esa tarjeta.'],
+    ['Etiqueta_Cartelon', 'Subtítulo superior del cartelón (ej. ⭐ PROMO DEL MES, 🔥 TASA PREFERENCIAL, 🎁 OFERTA ESPECIAL, ⚡ LIQUIDACIÓN).'],
+    ['Icono_Cartelon', 'Ícono/emoji del cartelón. Opciones sugeridas: 💳  🔥  ⚡  🎁  ⭐  🏷️  🎄  🎉'],
+    ['Cartelon_Promo_2 / Etiqueta_2 / Icono_2', 'Opcionales. Segundo cartelón que alterna automáticamente con la 2.ª foto del carrusel o el timer.'],
+    ['Descripcion', 'Texto comercial / mensualidades. Pon entre dobles corchetes [[$5,490]] lo que quieras que aparezca resaltado en ROJO y NEGRITAS en la web.'],
+    ['Beneficios', 'Lista de características/beneficios del acordeón: pon uno por renglón (Alt + Enter en Excel) o sepáralos con barra vertical ( | ).']
+  ];
+  const wsGuide = XLSX.utils.aoa_to_sheet(guideData);
+  wsGuide['!cols'] = [{ wch: 34 }, { wch: 110 }];
+  XLSX.utils.book_append_sheet(wb, wsGuide, 'Guia_Rapida');
+
+  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+}
+
+function decodeCsvBuffer(buf) {
+  if (buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF) {
+    return buf.slice(3).toString('utf8');
+  }
+  const utf8Str = buf.toString('utf8');
+  if (utf8Str.includes('\uFFFD')) {
+    return buf.toString('latin1');
+  }
+  return utf8Str;
+}
+
+function normalizeHeaderKey(h) {
+  return String(h || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function applyMassSpreadsheetUpdate(fileBuffer, originalFilename, dbData) {
+  const ext = path.extname(originalFilename || '').toLowerCase();
+  const isZipOrOle = fileBuffer && fileBuffer.length >= 4 && (
+    (fileBuffer[0] === 0x50 && fileBuffer[1] === 0x4B) ||
+    (fileBuffer[0] === 0xD0 && fileBuffer[1] === 0xCF)
+  );
+  const isExcel = ext === '.xlsx' || ext === '.xls' || isZipOrOle;
+
+  let rawRows = [];
+  if (isExcel) {
+    const wb = XLSX.read(fileBuffer, { type: 'buffer' });
+    const firstSheetName = wb.SheetNames[0];
+    if (!firstSheetName) {
+      return { updatedCount: 0, featuredUpdated: null };
+    }
+    const ws = wb.Sheets[firstSheetName];
+    rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+  } else {
+    let csvText = decodeCsvBuffer(fileBuffer);
+    csvText = csvText.replace(/^\s*sep=.\r?\n/i, '');
+    rawRows = parseCsv(csvText);
+  }
+
+  // Filtrar filas completamente vacías o directivas sep=
+  const rows = rawRows.filter(r => {
+    if (!Array.isArray(r) || r.length === 0) return false;
+    const first = String(r[0] || '').trim().toLowerCase();
+    if (r.length === 1 && (first === '' || first.startsWith('sep='))) return false;
+    return r.some(cell => String(cell !== undefined && cell !== null ? cell : '').trim() !== '');
+  });
+
+  if (rows.length === 0) {
+    return { updatedCount: 0, featuredUpdated: null };
+  }
+
+  // Detectar fila de encabezados o modo clásico sin encabezados
+  const firstRowNorm = rows[0].map(normalizeHeaderKey);
+  const headerKeywords = ['id', 'marca', 'brand', 'auto', 'modelo', 'precio', 'precio_promocion', 'cartelon_promo'];
+  const hasHeaderRow = firstRowNorm.some(k => headerKeywords.includes(k));
+
+  const colMap = {
+    id: -1,
+    brand: -1,
+    type: -1,
+    name: -1,
+    featured: -1,
+    listPrice: -1,
+    price: -1,
+    promoMes: -1,
+    promoMesTag: -1,
+    promoMesIcon: -1,
+    promoMes2: -1,
+    promoMes2Tag: -1,
+    promoMes2Icon: -1,
+    description: -1,
+    benefits: -1
+  };
+
+  let dataStartIndex = 0;
+  if (hasHeaderRow) {
+    dataStartIndex = 1;
+    firstRowNorm.forEach((key, idx) => {
+      if (['id', 'id_vehiculo', 'id_auto'].includes(key)) colMap.id = idx;
+      else if (['marca', 'brand'].includes(key)) colMap.brand = idx;
+      else if (['tipo', 'type'].includes(key)) colMap.type = idx;
+      else if (['auto', 'modelo', 'nombre', 'vehiculo', 'model', 'name'].includes(key)) colMap.name = idx;
+      else if (['destacado_portada', 'destacado', 'oferta_estrella', 'portada', 'featured'].includes(key)) colMap.featured = idx;
+      else if (['precio_lista', 'precio_de_lista', 'list_price', 'listprice'].includes(key)) colMap.listPrice = idx;
+      else if (['precio_promocion', 'precio_promo', 'precio', 'nuevo_precio', 'price'].includes(key)) colMap.price = idx;
+      else if (['cartelon_promo', 'cartelon_promocion', 'cartelon', 'letrero_promo', 'promo_mes', 'promomes', 'promocion_especial'].includes(key)) colMap.promoMes = idx;
+      else if (['etiqueta_cartelon', 'etiqueta_promo', 'tag_cartelon', 'promomestag'].includes(key)) colMap.promoMesTag = idx;
+      else if (['icono_cartelon', 'icono_promo', 'promomesicon'].includes(key)) colMap.promoMesIcon = idx;
+      else if (['cartelon_promo_2', 'cartelon_2', 'letrero_promo_2', 'promo_mes_2', 'promomes2'].includes(key)) colMap.promoMes2 = idx;
+      else if (['etiqueta_cartelon_2', 'etiqueta_promo_2', 'promomes2tag'].includes(key)) colMap.promoMes2Tag = idx;
+      else if (['icono_cartelon_2', 'icono_promo_2', 'promomes2icon'].includes(key)) colMap.promoMes2Icon = idx;
+      else if (['descripcion', 'description', 'mensualidad_descripcion'].includes(key)) colMap.description = idx;
+      else if (['beneficios', 'caracteristicas', 'benefits'].includes(key)) colMap.benefits = idx;
+    });
+  } else {
+    // Formato clásico sin fila de encabezado
+    if (rows[0].length >= 4) {
+      colMap.brand = 0;
+      colMap.type = 1;
+      colMap.name = 2;
+      colMap.price = 3;
+    } else {
+      colMap.brand = 0;
+      colMap.name = 1;
+      colMap.price = 2;
+    }
+  }
+
+  let updatedCount = 0;
+  let selectedFeaturedKey = null;
+  let selectedFeaturedName = null;
+  let currentFeaturedWasInFileAndCleared = false;
+  const prevFeaturedKey = (dbData.landing && dbData.landing.featuredCar && dbData.landing.featuredCar.vehicleKey) || '';
+
+  const getCell = (row, idx) => (idx >= 0 && idx < row.length && row[idx] !== undefined && row[idx] !== null)
+    ? String(row[idx]).trim()
+    : '';
+
+  for (let rIdx = dataStartIndex; rIdx < rows.length; rIdx++) {
+    const row = rows[rIdx];
+    const rowId = getCell(row, colMap.id);
+    const rawBrand = getCell(row, colMap.brand).toLowerCase();
+    const rawType = getCell(row, colMap.type).toUpperCase();
+    const rowName = getCell(row, colMap.name);
+
+    let matchedBrand = null;
+    let vehicle = null;
+
+    // 1. Búsqueda exacta por ID único
+    if (rowId) {
+      for (const b of VALID_VEHICLE_BRANDS) {
+        const list = Array.isArray(dbData[b]) ? dbData[b] : [];
+        const found = list.find(v => v.id === rowId);
+        if (found) {
+          matchedBrand = b;
+          vehicle = found;
+          break;
+        }
+      }
+    }
+
+    // 2. Fallback por Marca + Nombre del Auto (o alta automática si es modelo nuevo anexado)
+    if (!vehicle && rowName) {
+      let targetBrand = rawBrand;
+      if (rawType === 'DEMO' || targetBrand === 'demos' || targetBrand === 'autos demo') {
+        targetBrand = 'demos';
+      }
+      if (VALID_VEHICLE_BRANDS.includes(targetBrand)) {
+        if (!Array.isArray(dbData[targetBrand])) dbData[targetBrand] = [];
+        vehicle = dbData[targetBrand].find(v => (v.name || '').trim().toLowerCase() === rowName.toLowerCase());
+        if (vehicle) {
+          matchedBrand = targetBrand;
+        } else {
+          const newPriceVal = getCell(row, colMap.price);
+          if (newPriceVal) {
+            const defaultBrandColors = {
+              ram: '#000000',
+              dodge: '#CC4400',
+              jeep: '#4A7729',
+              fiat: '#B30000',
+              peugeot: '#001E62',
+              leapmotor: '#3B93A9',
+              demos: '#00e5ff'
+            };
+            const defaultCat = targetBrand === 'ram' ? 'pickup' : targetBrand === 'fiat' ? 'crossover' : targetBrand === 'leapmotor' ? 'electricos' : 'suv';
+            const slug = rowName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || Date.now();
+            vehicle = {
+              id: rowId || `${targetBrand}-${slug}`,
+              name: rowName,
+              km: targetBrand === 'demos' ? 'Demo' : '',
+              listPrice: '',
+              price: newPriceVal,
+              image: targetBrand !== 'demos' ? `imagenes/marca_${targetBrand}.jpg` : '',
+              images: targetBrand !== 'demos' ? [`imagenes/marca_${targetBrand}.jpg`] : [],
+              videos: [],
+              whatsapp: `https://wa.me/525521787900?text=${encodeURIComponent('Hola, me interesa el ' + rowName)}`,
+              description: '',
+              descriptionSize: '1.0rem',
+              descriptionColor: '#333333',
+              benefits: [],
+              fichaTecnica: '',
+              legal: '* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones. Pregunta con tu asesor de ventas',
+              accentColor: defaultBrandColors[targetBrand] || '#CC4400',
+              underlineStyle: 'solid',
+              category: defaultCat,
+              promoMes: '',
+              promoMesTag: '',
+              promoMesIcon: '💳'
+            };
+            dbData[targetBrand].push(vehicle);
+            matchedBrand = targetBrand;
+          }
+        }
+      }
+    }
+
+    if (!vehicle || !matchedBrand) continue;
+
+    // Actualizar campos presentes en el archivo
+    if (colMap.id !== -1 && colMap.name !== -1 && rowName) {
+      vehicle.name = rowName;
+    }
+
+    if (colMap.listPrice !== -1) {
+      vehicle.listPrice = getCell(row, colMap.listPrice);
+    }
+
+    if (colMap.price !== -1) {
+      const newPrice = getCell(row, colMap.price);
+      if (newPrice) {
+        vehicle.price = newPrice;
+      }
+    }
+
+    if (colMap.promoMes !== -1) {
+      vehicle.promoMes = getCell(row, colMap.promoMes);
+    }
+    if (colMap.promoMesTag !== -1) {
+      vehicle.promoMesTag = getCell(row, colMap.promoMesTag);
+    }
+    if (colMap.promoMesIcon !== -1) {
+      const iconVal = getCell(row, colMap.promoMesIcon);
+      if (iconVal) {
+        vehicle.promoMesIcon = iconVal;
+      } else if (!vehicle.promoMesIcon) {
+        vehicle.promoMesIcon = '💳';
+      }
+    }
+
+    if (colMap.promoMes2 !== -1) {
+      vehicle.promoMes2 = getCell(row, colMap.promoMes2);
+    }
+    if (colMap.promoMes2Tag !== -1) {
+      vehicle.promoMes2Tag = getCell(row, colMap.promoMes2Tag);
+    }
+    if (colMap.promoMes2Icon !== -1) {
+      const icon2Val = getCell(row, colMap.promoMes2Icon);
+      if (icon2Val) {
+        vehicle.promoMes2Icon = icon2Val;
+      } else if (!vehicle.promoMes2Icon) {
+        vehicle.promoMes2Icon = '🎄';
+      }
+    }
+
+    if (colMap.description !== -1) {
+      const rawDesc = getCell(row, colMap.description);
+      vehicle.description = excelDescriptionToHtml(rawDesc);
+    }
+
+    if (colMap.benefits !== -1) {
+      const rawBen = (colMap.benefits < row.length && row[colMap.benefits] !== undefined && row[colMap.benefits] !== null)
+        ? String(row[colMap.benefits])
+        : '';
+      vehicle.benefits = excelToBenefits(rawBen);
+    }
+
+    if (colMap.featured !== -1) {
+      const featVal = getCell(row, colMap.featured).toLowerCase();
+      const vKey = `${matchedBrand}::${vehicle.id}`;
+      const isMarkedFeatured = ['si', 'sí', 'yes', '1', 'x', 'true', 'activo', 'destacado'].includes(featVal);
+      if (isMarkedFeatured) {
+        selectedFeaturedKey = vKey;
+        selectedFeaturedName = vehicle.name;
+      } else if (vKey === prevFeaturedKey) {
+        currentFeaturedWasInFileAndCleared = true;
+      }
+    }
+
+    updatedCount++;
+  }
+
+  let featuredUpdated = null;
+  if (colMap.featured !== -1) {
+    if (!dbData.landing) dbData.landing = {};
+    if (!dbData.landing.featuredCar) {
+      dbData.landing.featuredCar = { enabled: false, vehicleKey: '', customBadge: '', customTagline: '', customButtonText: '' };
+    }
+    if (selectedFeaturedKey) {
+      dbData.landing.featuredCar.enabled = true;
+      dbData.landing.featuredCar.vehicleKey = selectedFeaturedKey;
+      featuredUpdated = selectedFeaturedName;
+    } else if (currentFeaturedWasInFileAndCleared) {
+      dbData.landing.featuredCar.enabled = false;
+      featuredUpdated = 'desactivado';
+    }
+  }
+
+  return { updatedCount, featuredUpdated };
+}
+
+// Mass Price & Promotions Upload Endpoint (soporta Excel .xlsx/.xls y .csv)
 app.post('/api/upload-csv', csvUpload.single('csvFile'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No se subió ningún archivo' });
   }
 
-  const csvData = req.file.buffer.toString('utf8');
-  const lines = csvData.split(/\r?\n/);
-  const dbData = readData();
-  let updatedCount = 0;
+  try {
+    const dbData = readData();
+    const { updatedCount, featuredUpdated } = applyMassSpreadsheetUpdate(
+      req.file.buffer,
+      req.file.originalname,
+      dbData
+    );
 
-  function parseCsvLine(line) {
-    let inQuotes = false;
-    let semiCount = 0;
-    let commaCount = 0;
-    for (let i = 0; i < line.length; i++) {
-      if (line[i] === '"') inQuotes = !inQuotes;
-      else if (!inQuotes) {
-        if (line[i] === ';') semiCount++;
-        else if (line[i] === ',') commaCount++;
-      }
-    }
-    const delim = semiCount >= commaCount ? ';' : ',';
-
-    const result = [];
-    let current = '';
-    inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const char = line[i];
-      if (char === '"') {
-        if (inQuotes && line[i + 1] === '"') {
-          current += '"';
-          i++;
-        } else {
-          inQuotes = !inQuotes;
+    if (updatedCount > 0 || featuredUpdated !== null) {
+      writeData(dbData);
+      VALID_VEHICLE_BRANDS.forEach(b => {
+        if (Array.isArray(dbData[b])) {
+          generateHtmlForBrand(b, dbData[b]);
         }
-      } else if (char === delim && !inQuotes) {
-        result.push(current.trim());
-        current = '';
-      } else {
-        current += char;
-      }
+      });
+      generateIndexHtml(dbData);
     }
-    result.push(current.trim());
-    return result;
+
+    res.json({ success: true, updatedCount, featuredUpdated });
+  } catch (err) {
+    console.error('Error processing mass upload:', err);
+    res.status(500).json({ error: 'No se pudo procesar el archivo. Verifica que sea un Excel (.xlsx) o CSV válido.' });
   }
-
-  lines.forEach(line => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.toLowerCase().startsWith('sep=') || trimmed.toLowerCase().startsWith('"marca"') || trimmed.toLowerCase().startsWith('marca')) {
-      return;
-    }
-    
-    const parts = parseCsvLine(trimmed);
-    if (parts.length < 3) return;
-
-    let csvBrand = parts[0].trim().toLowerCase();
-    let csvCarName = '';
-    let csvPrice = '';
-
-    if (parts.length >= 4) {
-      // Formato con columna Tipo: Marca;Tipo;Auto;Precio
-      const tipo = parts[1].trim().toUpperCase();
-      if (tipo === 'DEMO' || csvBrand === 'demos') {
-        csvBrand = 'demos';
-      }
-      csvCarName = parts[2].trim();
-      csvPrice = parts[3].trim();
-    } else {
-      // Formato clásico: Marca;Auto;Precio
-      csvCarName = parts[1].trim();
-      csvPrice = parts[2].trim();
-    }
-
-    if (dbData[csvBrand]) {
-      const vehicle = dbData[csvBrand].find(v => v.name.trim().toLowerCase() === csvCarName.toLowerCase());
-      if (vehicle) {
-        vehicle.price = csvPrice;
-        updatedCount++;
-      }
-    }
-  });
-
-  if (updatedCount > 0) {
-    writeData(dbData);
-    // Regenerate HTML for all updated brands
-    Object.keys(dbData).forEach(b => {
-      generateHtmlForBrand(b, dbData[b]);
-    });
-  }
-
-  res.json({ success: true, updatedCount });
 });
 
-// CSV Mass Price Download Endpoint con soporte de filtro (nuevos, demos, ambos) y entrecomillado seguro
+// Native Excel (.xlsx) Download Endpoint con precios, cartelones especiales, destacado, descripción y beneficios
+app.get('/api/download-excel', (req, res) => {
+  try {
+    const dbData = readData();
+    const filter = (req.query.filter || req.query.type || 'ambos').toLowerCase();
+    const xlsxBuffer = generateExcelWorkbookBuffer(dbData, filter);
+
+    let filename = 'promociones_precios_stellantis_todos.xlsx';
+    if (filter === 'destacados') filename = 'promociones_destacadas_stellantis.xlsx';
+    else if (filter === 'nuevos') filename = 'promociones_precios_stellantis_nuevos.xlsx';
+    else if (filter === 'demos') filename = 'promociones_precios_stellantis_demos.xlsx';
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename=${filename}`);
+    res.status(200).send(xlsxBuffer);
+  } catch (err) {
+    console.error('Error generating Excel download:', err);
+    res.status(500).json({ error: 'Error al generar el archivo Excel' });
+  }
+});
+
+// CSV Mass Price & Promotions Download Endpoint con soporte de filtros (todos, destacados, nuevos, demos)
 app.get('/api/download-csv', (req, res) => {
   const dbData = readData();
   const filter = (req.query.filter || req.query.type || 'ambos').toLowerCase();
-  
-  // Instrucción sep=; para apertura automática correcta en Excel de México y Latinoamérica
-  let csvContent = 'sep=;\n"Marca";"Tipo";"Auto";"Precio"\n';
-  
-  let brandsToExport = [];
-  if (filter === 'nuevos') {
-    brandsToExport = ['ram', 'dodge', 'jeep', 'fiat', 'peugeot', 'leapmotor'];
-  } else if (filter === 'demos') {
-    brandsToExport = ['demos'];
-  } else {
-    brandsToExport = ['ram', 'dodge', 'jeep', 'fiat', 'peugeot', 'leapmotor', 'demos'];
-  }
-  
-  brandsToExport.forEach(b => {
-    const vehicles = dbData[b] || [];
-    const tipo = b === 'demos' ? 'DEMO' : 'NUEVO';
-    const brandLabel = b === 'demos' ? 'DEMOS' : b.toUpperCase();
-    vehicles.forEach(v => {
-      const cleanBrand = brandLabel.replace(/"/g, '""');
-      const cleanName = (v.name || '').replace(/"/g, '""');
-      const cleanPrice = (v.price || '').replace(/"/g, '""');
-      csvContent += `"${cleanBrand}";"${tipo}";"${cleanName}";"${cleanPrice}"\n`;
-    });
+  const rows = buildExportRows(dbData, filter);
+
+  const escapeCsvCell = val => `"${String(val !== undefined && val !== null ? val : '').replace(/"/g, '""')}"`;
+  let csvContent = 'sep=;\n' + EXPORT_COLUMNS.map(escapeCsvCell).join(';') + '\n';
+  rows.forEach(r => {
+    csvContent += EXPORT_COLUMNS.map(col => escapeCsvCell(r[col])).join(';') + '\n';
   });
-  
-  let filename = 'precios_stellantis_todos.csv';
-  if (filter === 'nuevos') filename = 'precios_stellantis_nuevos.csv';
-  if (filter === 'demos') filename = 'precios_stellantis_demos.csv';
-  
+
+  let filename = 'promociones_precios_stellantis_todos.csv';
+  if (filter === 'destacados') filename = 'promociones_destacadas_stellantis.csv';
+  else if (filter === 'nuevos') filename = 'promociones_precios_stellantis_nuevos.csv';
+  else if (filter === 'demos') filename = 'promociones_precios_stellantis_demos.csv';
+
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename=${filename}`);
   res.status(200).send('\uFEFF' + csvContent); // BOM UTF-8
@@ -4604,4 +5030,17 @@ if (require.main === module) {
   });
 }
 
-module.exports = { generateIndexHtml, generateHtmlForBrand, generatePortalHtml, readData, writeData };
+module.exports = {
+  generateIndexHtml,
+  generateHtmlForBrand,
+  generatePortalHtml,
+  readData,
+  writeData,
+  buildExportRows,
+  generateExcelWorkbookBuffer,
+  applyMassSpreadsheetUpdate,
+  htmlDescriptionToExcel,
+  excelDescriptionToHtml,
+  benefitsToExcel,
+  excelToBenefits
+};
