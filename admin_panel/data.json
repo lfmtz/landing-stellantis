@@ -462,7 +462,6 @@
       "benefits": [
         "Incluye:",
         "Garantía de 4 años",
-        "0% comisión de apertura",
         "Tasa de interés preferencial"
       ],
       "fichaTecnica": "",
@@ -470,9 +469,13 @@
       "accentColor": "#b30000",
       "underlineStyle": "solid",
       "category": "crossover",
-      "promoMes": "30 msi + bono de $10,000",
+      "promoMes": "24 msi + bono de $10,000",
       "promoMesTag": "",
-      "promoMesIcon": "🔥"
+      "promoMesIcon": "🔥",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "fiat-fastback",
@@ -490,17 +493,20 @@
       "descriptionSize": "1.0rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "Garantía de 4 años",
-        "0% comisión de apertura"
+        "Garantía de 4 años"
       ],
       "fichaTecnica": "",
-      "legal": "* Imágenes ilustrativas. Consulta versiones disponibles.",
+      "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#b30000",
       "underlineStyle": "solid",
       "category": "crossover",
-      "promoMes": "30 msi + bono de $10,000",
+      "promoMes": "24 msi + bono de $10,000",
       "promoMesTag": "",
-      "promoMesIcon": "⚡"
+      "promoMesIcon": "⚡",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "fiat-abarth",
@@ -519,17 +525,20 @@
       "descriptionColor": "#333333",
       "benefits": [
         "Incluye:",
-        "Garantía de 4 años",
-        "0% comisión de apertura*"
+        "Garantía de 4 años"
       ],
       "fichaTecnica": "",
       "legal": "* Vigencia al cierre del mes. Aplica restricciones.",
       "accentColor": "#b30000",
       "underlineStyle": "solid",
       "category": "deportivos",
-      "promoMes": "30 msi + bono de $10,000",
+      "promoMes": "24 msi + bono de $10,000",
       "promoMesTag": "🔥 TASA PREFERENCIAL",
-      "promoMesIcon": "🔥"
+      "promoMesIcon": "🔥",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     }
   ],
   "peugeot": [
