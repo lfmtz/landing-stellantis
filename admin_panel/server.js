@@ -353,7 +353,6 @@ app.post('/api/promos/:brand', upload.fields([{ name: 'image', maxCount: 1 }, { 
   // Re-generate the HTML files for this brand and main landing
   generateHtmlForBrand(brand, data[brand]);
   generateIndexHtml(data);
-  generatePortalHtml(data);
 
   res.json({ success: true, promo: newPromo });
 });
@@ -388,7 +387,6 @@ app.post('/api/promos/:brand/reorder', (req, res) => {
   // Re-generate the HTML files for this brand and main landing
   generateHtmlForBrand(brand, data[brand]);
   generateIndexHtml(data);
-  generatePortalHtml(data);
 
   res.json({ success: true, count: data[brand].length });
 });
@@ -403,7 +401,6 @@ app.delete('/api/promos/:brand/:id', (req, res) => {
     writeData(data);
     generateHtmlForBrand(brand, data[brand]);
     generateIndexHtml(data);
-    generatePortalHtml(data);
     return res.json({ success: true });
   }
 
@@ -440,7 +437,6 @@ app.post('/api/promos/:brand/:id/duplicate', (req, res) => {
   // Re-generate pages
   generateHtmlForBrand(brand, data[brand]);
   generateIndexHtml(data);
-  generatePortalHtml(data);
 
   res.json({ success: true, promo: duplicatedPromo });
 });
@@ -5021,7 +5017,6 @@ if (require.main === module) {
     console.log(`Server running on http://localhost:${PORT}`);
     const data = readData();
     generateIndexHtml(data);
-    generatePortalHtml(data);
     Object.keys(data).forEach(brand => {
       if (brand !== 'landing' && brand !== 'portal') {
         generateHtmlForBrand(brand, data[brand]);
