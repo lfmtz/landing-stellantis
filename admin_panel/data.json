@@ -807,9 +807,13 @@
       "accentColor": "#3b93a9",
       "underlineStyle": "solid",
       "category": "electricos",
-      "promoMes": "Seguro Gratis",
+      "promoMes": "Bono incluido de $40,000*",
       "promoMesTag": "",
-      "promoMesIcon": "🎁"
+      "promoMesIcon": "🎁",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "leapmotor-c10",
@@ -839,7 +843,11 @@
       "category": "electricos",
       "promoMes": "BONO DE $45,000 INCLUIDO*",
       "promoMesTag": "🎁 MODELO 2027",
-      "promoMesIcon": "🎁"
+      "promoMesIcon": "🎁",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     }
   ],
   "landing": {
