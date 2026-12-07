@@ -292,20 +292,17 @@
       "name": "Jeep Renegade",
       "km": "",
       "listPrice": "",
-      "price": "Desde $461,900*",
+      "price": "Desde $482,900*",
       "image": "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/w_600,q_auto,f_auto/renegade_ijsu48.jpg",
       "images": [
         "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/w_600,q_auto,f_auto/renegade_ijsu48.jpg"
       ],
       "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola%2C%20me%20interesa%20el%20Jeep%20Renegade",
-      "description": "No dejes pasar la oportunidad de estrenar un Jeep Renegade Latitude y pregunta por las unidades disponibles con mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$6,799</b></span> incluye bono en el enganche.",
+      "description": "No dejes pasar la oportunidad de estrenar un Jeep Renegade Altitude y pregunta por las unidades disponibles con mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$7,899</b></span> incluye bono en el enganche.",
       "descriptionSize": "1.1rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "Bono hasta de $40,000 en la cotización*",
-        "0% comisión de apertura",
-        "ó Tasa hasta del 0%",
         "4 años de garantía",
         "Protección de llantas"
       ],
@@ -314,29 +311,30 @@
       "accentColor": "#4a7729",
       "underlineStyle": "solid",
       "category": "suv",
-      "promoMes": "30 meses sin intereses*",
-      "promoMesTag": "🔥 TASA PREFERENCIAL",
-      "promoMesIcon": "🔥"
+      "promoMes": "",
+      "promoMesTag": "",
+      "promoMesIcon": "🔥",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "jeep-compass",
       "name": "Jeep Compass",
       "km": "",
       "listPrice": "",
-      "price": "Desde $546,900",
+      "price": "Desde $574,900",
       "image": "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/w_600,q_auto,f_auto/compass_zm5c1n.jpg",
       "images": [
         "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/w_600,q_auto,f_auto/compass_zm5c1n.jpg"
       ],
       "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola%2C%20me%20interesa%20el%20Jeep%20Compass",
-      "description": "Eleva tu experiencia de manejo con el diseño premium y la tecnología superior de Jeep Compass Limited con mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$7,899</b></span>  incluye bono en el enganche.",
+      "description": "Eleva tu experiencia de manejo con el diseño premium y la tecnología superior de Jeep Compass Altitude con mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$8,999</b></span>  incluye bono en el enganche.",
       "descriptionSize": "1.1rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "Bonos hasta de $70,000*",
-        "0% comisión por apertura",
-        "Tasa hasta del 0%",
         "incluye:",
         "4 años de garantía",
         "Protección de llantas"
@@ -346,9 +344,13 @@
       "accentColor": "#4a7729",
       "underlineStyle": "solid",
       "category": "suv",
-      "promoMes": "30 meses sin intereses*",
-      "promoMesTag": "🔥 TASA PREFERENCIAL",
-      "promoMesIcon": "🔥"
+      "promoMes": "HASTA 30 MESES SIN INTERESES",
+      "promoMesTag": "⭐ PROMO DEL MES",
+      "promoMesIcon": "💳",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "jeep-grand-cherokee",
@@ -390,21 +392,24 @@
       ],
       "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola%2C%20me%20interesa%20el%20Rubicon%20Unlimited",
-      "description": "Supera cualquier obstáculo y vive la libertad todoterreno al mando de tu Jeep Unlimited Rubicon por mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$21,399</b></span>.\r\nO <span style=\"color: red; font-weight: bold;\"><b>24 meses sin intereses</b></span>",
+      "description": "Supera cualquier obstáculo y vive la libertad todoterreno al mando de tu Jeep Unlimited Rubicon por mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$21,399</b></span>.\r\nO <span style=\"color: red; font-weight: bold;\"><b>36 meses sin intereses</b></span>",
       "descriptionSize": "1.1rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "0% comisión por apertura",
-        "Tasa del 13.99%"
+        "0% comisión por apertura"
       ],
       "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#4a7729",
       "underlineStyle": "solid",
       "category": "todoterreno",
-      "promoMes": "24 msi + 0% COMISIÓN*",
+      "promoMes": "36 msi + 0% COMISIÓN*",
       "promoMesTag": "🔥 TASA PREFERENCIAL",
-      "promoMesIcon": "🔥"
+      "promoMesIcon": "🔥",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "jeep-jt",
@@ -418,21 +423,24 @@
       ],
       "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola%2C%20me%20interesa%20el%20JT%20Rubicon",
-      "description": "Combina la potencia de un todoterreno con la utilidad del Jeep JT para cualquier aventura por mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$21,769</b></span>, incluye bono en el enganche.*\r\nO tasa <span style=\"color: red; font-weight: bold;\"><b>0% a 24 meses</b></span>",
+      "description": "Combina la potencia de un todoterreno con la utilidad del Jeep JT para cualquier aventura por mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$21,769</b></span>, incluye bono en el enganche.*\r\nO tasa <span style=\"color: red; font-weight: bold;\"><b>0% a 36 meses</b></span>",
       "descriptionSize": "1.1rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "0% comisión por apertura*",
-        "Tasa hasta del 13.99*"
+        "0% comisión por apertura*"
       ],
       "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#4a7729",
       "underlineStyle": "solid",
       "category": "todoterreno",
-      "promoMes": "24 msi + 0% COMISIÓN*",
+      "promoMes": "36 msi + 0% COMISIÓN*",
       "promoMesTag": "🔥 TASA PREFERENCIAL",
-      "promoMesIcon": "🔥"
+      "promoMesIcon": "🔥",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     }
   ],
   "fiat": [
