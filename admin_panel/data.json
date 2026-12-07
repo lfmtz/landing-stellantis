@@ -17,8 +17,7 @@
       "descriptionColor": "#333333",
       "benefits": [
         "Bonos hasta de $15,000",
-        "0% comisión por apertura",
-        "o tasa del 6.29%"
+        "Tasa del 11.99%"
       ],
       "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
@@ -27,7 +26,11 @@
       "category": "pickup",
       "promoMes": "",
       "promoMesTag": "⭐ PROMO DEL MES",
-      "promoMesIcon": "💳"
+      "promoMesIcon": "💳",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "ram-1795061361645",
@@ -76,42 +79,43 @@
       ],
       "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola%2C%20me%20interesa%20la%20RAM%201200",
-      "description": "Aprovecha las últimas unidades 2026 de RAM 1200 Tradesman doble cabina y pregunta por existencia antes de que se agoten por precio de flotilla <span style=\"color: red; font-weight: bold;\"><b>$430,000</b></span> o mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$6,990</b></span>",
+      "description": "Aprovecha las últimas unidades 2026 de RAM 1200 Tradesman doble cabina mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$8,990</b></span>",
       "descriptionSize": "1.1rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "0% comisión por apertura",
-        "O pregunta por nuestra tasa 0%",
-        "Bono hasta de $40,000"
+        "Bono hasta de $60,000",
+        "Tasa del 11.99%"
       ],
       "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#000000",
       "underlineStyle": "solid",
       "category": "pickup",
-      "promoMes": "PRECIO EXCLUSIVO DE FLOTILLA $394,000*",
-      "promoMesTag": "⚡ LIQUIDACIÓN",
-      "promoMesIcon": "⚡"
+      "promoMes": "",
+      "promoMesTag": "",
+      "promoMesIcon": "⚡",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "ram-1200-chasis",
       "name": "RAM 1200 Chasis",
       "km": "",
-      "listPrice": "",
-      "price": "Desde $419,400",
+      "listPrice": "$465,900",
+      "price": "Agotar existencias $399,000",
       "image": "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1786995376/1200chasis_8_26_s4phoc.jpg",
       "images": [
         "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1786995376/1200chasis_8_26_s4phoc.jpg"
       ],
       "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola%2C%20me%20interesa%20la%20RAM%201200%20Chasis",
-      "description": "Adapta la RAM 1200 Chasis a tus necesidades de carga y mantén tu operación activa por mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$6,950</b></span> o tenemos un precio de contado de  <span style=\"color: red; font-weight: bold;\"><b>$399,000</b></span>",
+      "description": "Adapta la RAM 1200 Chasis a tus necesidades de carga y mantén tu operación activa por mensualidades desde <span style=\"color: red; font-weight: bold;\"><b>$6,950</b></span> o tenemos un precio de contado flotilla de  <span style=\"color: red; font-weight: bold;\"><b>$399,000</b></span>",
       "descriptionSize": "1.1rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "0% comisión apertura",
-        "O pregunta por nuestra tasa 0%",
-        "Bono hasta de $46,500"
+        "Bono hasta de $66,900"
       ],
       "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
@@ -120,14 +124,18 @@
       "category": "chasis",
       "promoMes": "",
       "promoMesTag": "",
-      "promoMesIcon": "💳"
+      "promoMesIcon": "💳",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "ram-4000",
       "name": "RAM 4000",
       "km": "",
-      "listPrice": "",
-      "price": "Desde $1,008,600",
+      "listPrice": "$1,079,900",
+      "price": "Agotar Existencias $845,000",
       "image": "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1786995376/ram4000_8_26_cyqeji.jpg",
       "images": [
         "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1786995376/ram4000_8_26_cyqeji.jpg"
@@ -138,17 +146,20 @@
       "descriptionSize": "1.0rem",
       "descriptionColor": "#333333",
       "benefits": [
-        "Bono incluido de: $25,000",
-        "0% comisión por apertura"
+        "Bono incluido de: $235,900"
       ],
       "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#000000",
       "underlineStyle": "solid",
       "category": "trabajo",
-      "promoMes": "PRECIO EXCLUSIVO DE FLOTILLA $839,000*",
+      "promoMes": "PRECIO EXCLUSIVO DE FLOTILLA $844,000*",
       "promoMesTag": "⚡ LIQUIDACIÓN",
-      "promoMesIcon": "⚡"
+      "promoMesIcon": "⚡",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "ram-promaster",
