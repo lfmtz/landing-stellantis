@@ -230,32 +230,60 @@
     {
       "id": "dodge-1787102237711",
       "name": "Dodge Charger",
-      "price": "$1,489,900",
+      "km": "",
+      "listPrice": "",
+      "price": "$1,519,900",
       "image": "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1787109704/charger_8_26_iahavk.png",
+      "images": [
+        "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1787109704/charger_8_26_iahavk.png"
+      ],
+      "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola,%20me%20interesa%20la%20gama%20de%20vehículos%20dodge",
       "description": "Nuevo Dodge Charger 2026: La leyenda renace.\r\nEl muscle car definitivo ya está en piso de venta. Descubre su nuevo diseño, máxima potencia y tecnología de última generación. Consulta disponibilidad inmediata, precios de lanzamiento y planes de financiamiento a tu medida.",
       "descriptionSize": "1.0rem",
       "descriptionColor": "#333333",
       "benefits": [],
+      "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#cc4400",
       "underlineStyle": "solid",
-      "category": "suv"
+      "category": "suv",
+      "promoMes": "",
+      "promoMesTag": "",
+      "promoMesIcon": "💳",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     },
     {
       "id": "dodge-1787109067140",
       "name": "Dodge Durango",
-      "price": "$2,179,900",
+      "km": "",
+      "listPrice": "",
+      "price": "$2,349,900",
       "image": "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1787109704/durango_8_26_b4xx3n.png",
+      "images": [
+        "https://res.cloudinary.com/dbxa0pozm/image/upload/f_auto,q_auto/v1787109704/durango_8_26_b4xx3n.png"
+      ],
+      "videos": [],
       "whatsapp": "https://wa.me/525521787900?text=Hola,%20me%20interesa%20la%20gama%20de%20vehículos%20dodge",
       "description": "Dodge Durango SRT Hellcat: La SUV más potente del mundo.\r\nMás de 700 caballos de fuerza con el rugido inconfundible del motor HEMI Supercargado y espacio para toda la familia. Descubre inventario exclusivo, opciones de arrendamiento y planes de financiamiento preferenciales.",
       "descriptionSize": "1.0rem",
       "descriptionColor": "#333333",
       "benefits": [],
+      "fichaTecnica": "",
       "legal": "* Imágenes ilustrativas. Consulta versiones disponibles. Aplica términos y condiciones.Pregunta con tu asesor de ventas",
       "accentColor": "#cc4400",
       "underlineStyle": "solid",
-      "category": "suv"
+      "category": "suv",
+      "promoMes": "",
+      "promoMesTag": "",
+      "promoMesIcon": "💳",
+      "promoMes2": "",
+      "promoMes2Tag": "",
+      "promoMes2Icon": "🎄",
+      "carouselInterval": 0
     }
   ],
   "jeep": [
